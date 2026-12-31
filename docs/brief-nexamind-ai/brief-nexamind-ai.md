@@ -88,7 +88,7 @@ Tout employé publie librement. Le document est « Non vérifié » jusqu'à ce 
 2. Chaque passage est transformé en vecteur, une suite de nombres qui représente son sens.
 3. Quand l'utilisateur pose une question, l'application retrouve les passages dont le sens est le plus proche.
 4. Ces passages sont transmis à l'IA avec la question.
-5. L'IA rédige une réponse et cite les documents utilisés. Si aucun passage ne convient, elle indique qu'elle n'a pas trouvé l'information.
+5. L'IA rédige une réponse et cite les passages utilisés, avec leur document. Si aucun passage ne convient, elle indique qu'elle n'a pas trouvé l'information.
 
 ## 5. Ce qui le rend différent
 
