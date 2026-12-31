@@ -106,7 +106,7 @@ Les clients de NexaWorks en profitent aussi : réponses plus rapides, qualité d
 
 ### Dans le MVP
 
-- Création de compte et connexion, limitées aux adresses e-mail de NexaWorks (@nexaworks.fr)
+- Création de compte et connexion, limitées aux adresses e-mail de NexaWorks (@nexaworks.fr), avec confirmation par e-mail. Pour la démonstration, une adresse de test personnelle (et ses variantes « + ») est aussi autorisée, afin de pouvoir recevoir les e-mails de confirmation
 - Tableau de bord pour consulter et ajouter des documents
 - Ajout par texte collé, puis par fichier PDF
 - Type, client, secteur, tags, date, auteur et statut sur chaque document
