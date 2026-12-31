@@ -1,0 +1,13 @@
+[[rules]]
+id = "langue-francaise"
+match = "bmad-*"
+
+[rules.agent]
+persistent_facts = [
+  "Write every document and every message in French. The user does not understand English: avoid jargon and explain technical terms simply.",
+]
+
+[rules.workflow]
+persistent_facts = [
+  "Write every document and every message in French. The user does not understand English: avoid jargon and explain technical terms simply.",
+]
