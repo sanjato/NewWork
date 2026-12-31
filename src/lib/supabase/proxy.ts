@@ -31,7 +31,25 @@ export async function updateSession(request: NextRequest) {
 
   // Ne rien mettre entre createServerClient et getClaims() : cela peut
   // provoquer des déconnexions aléatoires difficiles à comprendre.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const connecte = Boolean(data?.claims);
+  const chemin = request.nextUrl.pathname;
+
+  // Pas connecté : le tableau de bord renvoie vers la page de connexion.
+  // Déjà connecté : la page de connexion renvoie vers le tableau de bord.
+  const destination =
+    !connecte && chemin.startsWith("/tableau-de-bord")
+      ? "/connexion"
+      : connecte && chemin.startsWith("/connexion")
+        ? "/tableau-de-bord"
+        : null;
+
+  if (destination) {
+    const redirection = NextResponse.redirect(new URL(destination, request.url));
+    // Garder les cookies de session rafraîchis juste au-dessus.
+    response.cookies.getAll().forEach((cookie) => redirection.cookies.set(cookie));
+    return redirection;
+  }
 
   return response;
 }
