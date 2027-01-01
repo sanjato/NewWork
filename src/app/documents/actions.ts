@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { libellesType } from "@/lib/libelles";
+import { indexerDocument } from "@/lib/ia/indexation";
 
 export type EtatAjout = { erreur?: string };
 
@@ -84,6 +85,15 @@ export async function ajouterDocument(
     await supabase
       .from("documents_tags")
       .insert([...idsTags].map((id_tag) => ({ id_document: doc.id, id_tag })));
+  }
+
+  // Préparer le document pour l'assistant (passages + vecteurs).
+  // En cas d'échec (Gemini indisponible…), le document reste enregistré :
+  // l'administrateur pourra le préparer plus tard depuis le tableau de bord.
+  try {
+    await indexerDocument(supabase, { id: doc.id, titre, contenu });
+  } catch (erreur) {
+    console.error("Préparation pour l'assistant impossible :", erreur);
   }
 
   redirect(`/documents/${doc.id}`);

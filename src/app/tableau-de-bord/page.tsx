@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { EnTete } from "@/components/en-tete";
 import { createClient } from "@/lib/supabase/server";
+import { PreparerDocuments } from "./preparer-documents";
 
 // Page provisoire : le vrai tableau de bord viendra plus tard.
 export default function TableauDeBord() {
@@ -55,6 +56,7 @@ async function Bonjour() {
         Vous êtes connecté à NexaMind
         {profil?.role === "admin" ? " (administrateur)" : ""}.
       </p>
+      {profil?.role === "admin" && <PreparerDocuments />}
     </>
   );
 }

@@ -274,3 +274,40 @@ create trigger a_la_creation_utilisateur
 -- Premier administrateur (compte créé dans Authentication > Users)
 -- ---------------------------------------------------------------------
 -- update public.utilisateurs set role = 'admin' where email = 'adresse-test+admin@gmail.com';
+
+
+-- ---------------------------------------------------------------------
+-- Recherche par le sens (assistant) : les passages les plus proches
+-- d'une question. Les documents archivés sont exclus. Les règles d'accès
+-- (RLS) s'appliquent : la fonction s'exécute avec les droits de l'utilisateur.
+-- ---------------------------------------------------------------------
+create or replace function public.rechercher_passages(
+  vecteur_question extensions.vector(768),
+  nombre int default 6
+)
+returns table (
+  id_morceau uuid,
+  id_document uuid,
+  titre text,
+  statut text,
+  texte text,
+  similarite float
+)
+language sql
+stable
+set search_path = ''
+as $$
+  select
+    m.id,
+    d.id,
+    d.titre,
+    d.statut,
+    m.texte,
+    1 - (m.vecteur operator(extensions.<=>) vecteur_question)
+  from public.morceaux m
+  join public.documents d on d.id = m.id_document
+  where d.statut <> 'archive'
+    and m.vecteur is not null
+  order by m.vecteur operator(extensions.<=>) vecteur_question
+  limit nombre;
+$$;
