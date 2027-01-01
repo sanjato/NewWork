@@ -36,7 +36,7 @@ export async function updateSession(request: NextRequest) {
   const chemin = request.nextUrl.pathname;
 
   // Pages réservées aux personnes connectées.
-  const pagePrivee = ["/tableau-de-bord", "/documents"].some((debut) =>
+  const pagePrivee = ["/tableau-de-bord", "/documents", "/assistant"].some((debut) =>
     chemin.startsWith(debut),
   );
 

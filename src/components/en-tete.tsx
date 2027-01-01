@@ -18,6 +18,9 @@ export function EnTete() {
           <Link href="/documents" className="hover:text-zinc-900">
             Documents
           </Link>
+          <Link href="/assistant" className="hover:text-zinc-900">
+            Assistant
+          </Link>
         </nav>
         <div className="ml-auto flex items-center gap-3 text-sm">
           {/* Le nom vient des cookies de connexion : il s'affiche à part. */}

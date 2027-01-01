@@ -59,3 +59,26 @@ export async function vectoriser(
 export function versTexteVecteur(vecteur: number[]) {
   return `[${vecteur.join(",")}]`;
 }
+
+// Modèle qui rédige les réponses (offre gratuite, recommandé par Google).
+const MODELE_REPONSES = "gemini-3.5-flash-lite";
+
+export type Tour = { role: "user" | "model"; texte: string };
+
+// Demande une réponse à Gemini : consignes + échanges précédents + question.
+export async function generer(consignes: string, tours: Tour[]): Promise<string> {
+  const donnees = await appeler<{
+    candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+  }>(`${API}/${MODELE_REPONSES}:generateContent`, {
+    systemInstruction: { parts: [{ text: consignes }] },
+    contents: tours.map((t) => ({ role: t.role, parts: [{ text: t.texte }] })),
+    generationConfig: { temperature: 0.2 },
+  });
+  const texte = (donnees.candidates?.[0]?.content?.parts ?? [])
+    .filter((p) => !p.thought)
+    .map((p) => p.text ?? "")
+    .join("")
+    .trim();
+  if (!texte) throw new Error("Gemini n'a renvoyé aucune réponse.");
+  return texte;
+}
