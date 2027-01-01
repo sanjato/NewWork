@@ -35,10 +35,15 @@ export async function updateSession(request: NextRequest) {
   const connecte = Boolean(data?.claims);
   const chemin = request.nextUrl.pathname;
 
-  // Pas connecté : le tableau de bord renvoie vers la page de connexion.
+  // Pages réservées aux personnes connectées.
+  const pagePrivee = ["/tableau-de-bord", "/documents"].some((debut) =>
+    chemin.startsWith(debut),
+  );
+
+  // Pas connecté : une page privée renvoie vers la page de connexion.
   // Déjà connecté : la page de connexion renvoie vers le tableau de bord.
   const destination =
-    !connecte && chemin.startsWith("/tableau-de-bord")
+    !connecte && pagePrivee
       ? "/connexion"
       : connecte && chemin.startsWith("/connexion")
         ? "/tableau-de-bord"

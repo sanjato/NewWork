@@ -1,26 +1,28 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { EnTete } from "@/components/en-tete";
 import { createClient } from "@/lib/supabase/server";
-import { seDeconnecter } from "../connexion/actions";
 
-// Page provisoire : sert à vérifier que la connexion fonctionne.
+// Page provisoire : le vrai tableau de bord viendra plus tard.
 export default function TableauDeBord() {
   return (
-    <main className="flex flex-1 items-center justify-center bg-zinc-50 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 text-center shadow-sm">
-        <Suspense fallback={<p className="text-zinc-500">Chargement…</p>}>
-          <Bonjour />
-        </Suspense>
-        <form action={seDeconnecter} className="mt-6">
-          <button
-            type="submit"
-            className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+    <>
+      <EnTete />
+      <main className="flex flex-1 items-center justify-center bg-zinc-50 px-4">
+        <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 text-center shadow-sm">
+          <Suspense fallback={<p className="text-zinc-500">Chargement…</p>}>
+            <Bonjour />
+          </Suspense>
+          <Link
+            href="/documents"
+            className="mt-6 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
           >
-            Se déconnecter
-          </button>
-        </form>
-      </div>
-    </main>
+            Voir les documents
+          </Link>
+        </div>
+      </main>
+    </>
   );
 }
 
