@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EnTete } from "@/components/en-tete";
@@ -54,15 +55,42 @@ function enListe<T>(valeur: T | T[] | null | undefined): T[] {
   return Array.isArray(valeur) ? valeur : [valeur];
 }
 
+// Lit un paramètre de l'adresse (?type=faq…) ; vide = pas de filtre.
+function lire(valeur: string | string[] | undefined) {
+  return (Array.isArray(valeur) ? valeur[0] : valeur)?.trim() ?? "";
+}
+
 async function ListeDocuments({
   searchParams,
 }: {
   searchParams: PageProps<"/documents">["searchParams"];
 }) {
-  const { archives } = await searchParams;
-  const voirArchives = archives === "1";
+  const params = await searchParams;
+  const voirArchives = lire(params.archives) === "1";
+  const filtres = {
+    q: lire(params.q),
+    type: lire(params.type),
+    secteur: lire(params.secteur),
+    client: lire(params.client),
+    tag: lire(params.tag),
+    statut: lire(params.statut),
+  };
+  const rechercheActive = Object.values(filtres).some(Boolean);
 
   const supabase = await createClient();
+
+  // Valeurs proposées dans les listes de filtres.
+  const [{ data: tousTags }, { data: valeurs }] = await Promise.all([
+    supabase.from("tags").select("nom").order("nom"),
+    supabase.from("documents").select("client, secteur"),
+  ]);
+  const unique = (liste: (string | null)[]) =>
+    [...new Set(liste.filter((v): v is string => Boolean(v)))].sort((a, b) =>
+      a.localeCompare(b, "fr"),
+    );
+  const clients = unique((valeurs ?? []).map((v) => v.client));
+  const secteurs = unique((valeurs ?? []).map((v) => v.secteur));
+
   let requete = supabase
     .from("documents")
     .select(
@@ -73,6 +101,24 @@ async function ListeDocuments({
   requete = voirArchives
     ? requete.eq("statut", "archive")
     : requete.neq("statut", "archive");
+
+  if (filtres.q) {
+    // On retire les caractères qui ont un sens spécial pour Supabase.
+    const mots = filtres.q.replace(/[,()"'\\%*]/g, " ").trim();
+    if (mots) requete = requete.or(`titre.ilike.%${mots}%,contenu.ilike.%${mots}%`);
+  }
+  if (filtres.type) requete = requete.eq("type", filtres.type);
+  if (filtres.secteur) requete = requete.eq("secteur", filtres.secteur);
+  if (filtres.client) requete = requete.eq("client", filtres.client);
+  if (filtres.statut && !voirArchives) requete = requete.eq("statut", filtres.statut);
+  if (filtres.tag) {
+    // D'abord les documents qui portent ce tag, puis on ne garde qu'eux.
+    const { data: liens } = await supabase
+      .from("documents_tags")
+      .select("id_document, tags!inner(nom)")
+      .eq("tags.nom", filtres.tag);
+    requete = requete.in("id", (liens ?? []).map((l) => l.id_document));
+  }
 
   const { data, error } = await requete;
 
@@ -85,9 +131,79 @@ async function ListeDocuments({
   }
 
   const documents = (data ?? []) as LigneDocument[];
+  const liste = "rounded-lg border border-zinc-300 bg-white px-2 py-2 text-sm text-zinc-700";
 
   return (
     <>
+      {/* La clé change avec les filtres : le formulaire est redessiné
+          (sinon « Effacer » laisserait les anciens choix dans les menus). */}
+      <Form
+        key={JSON.stringify({ ...filtres, voirArchives })}
+        action="/documents"
+        className="mt-6 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm"
+      >
+        {voirArchives && <input type="hidden" name="archives" value="1" />}
+        <div className="flex gap-2">
+          <input
+            name="q"
+            type="search"
+            defaultValue={filtres.q}
+            placeholder="Rechercher dans les titres et les textes…"
+            aria-label="Rechercher"
+            className="flex-1 rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
+          />
+          <button
+            type="submit"
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          >
+            Rechercher
+          </button>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <select name="type" defaultValue={filtres.type} aria-label="Type" className={liste}>
+            <option value="">Tous les types</option>
+            {Object.entries(libellesType).map(([valeur, libelle]) => (
+              <option key={valeur} value={valeur}>{libelle}</option>
+            ))}
+          </select>
+          <select name="secteur" defaultValue={filtres.secteur} aria-label="Secteur" className={liste}>
+            <option value="">Tous les secteurs</option>
+            {secteurs.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+          <select name="client" defaultValue={filtres.client} aria-label="Client" className={liste}>
+            <option value="">Tous les clients</option>
+            {clients.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <select name="tag" defaultValue={filtres.tag} aria-label="Tag" className={liste}>
+            <option value="">Tous les tags</option>
+            {(tousTags ?? []).map((t) => <option key={t.nom} value={t.nom}>#{t.nom}</option>)}
+          </select>
+          {!voirArchives && (
+            <select name="statut" defaultValue={filtres.statut} aria-label="Statut" className={liste}>
+              <option value="">Tous les statuts</option>
+              <option value="verifie">Vérifié</option>
+              <option value="non_verifie">Non vérifié</option>
+            </select>
+          )}
+          {rechercheActive && (
+            <Link
+              href={voirArchives ? "/documents?archives=1" : "/documents"}
+              className="ml-auto text-sm text-zinc-500 underline hover:text-zinc-700"
+            >
+              Effacer
+            </Link>
+          )}
+        </div>
+      </Form>
+
+      {rechercheActive && (
+        <p className="mt-4 text-sm text-zinc-600">
+          {documents.length === 0
+            ? "Aucun document trouvé."
+            : `${documents.length} document${documents.length > 1 ? "s" : ""} trouvé${documents.length > 1 ? "s" : ""}`}
+        </p>
+      )}
+
       {voirArchives && (
         <p className="mt-6 text-sm text-zinc-500">
           Documents archivés : ils ne sont plus à jour et l&apos;assistant ne les utilise pas.
@@ -95,7 +211,9 @@ async function ListeDocuments({
       )}
 
       {documents.length === 0 ? (
-        <p className="mt-8 text-zinc-500">Aucun document pour le moment.</p>
+        !rechercheActive && (
+          <p className="mt-8 text-zinc-500">Aucun document pour le moment.</p>
+        )
       ) : (
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
           {documents.map((doc) => {
