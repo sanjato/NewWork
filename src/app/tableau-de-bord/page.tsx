@@ -14,12 +14,20 @@ export default function TableauDeBord() {
           <Suspense fallback={<p className="text-zinc-500">Chargement…</p>}>
             <Bonjour />
           </Suspense>
-          <Link
-            href="/documents"
-            className="mt-6 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-          >
-            Voir les documents
-          </Link>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/documents"
+              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            >
+              Voir les documents
+            </Link>
+            <Link
+              href="/documents/nouveau"
+              className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+            >
+              + Ajouter un document
+            </Link>
+          </div>
         </div>
       </main>
     </>

@@ -14,10 +14,20 @@ export default function PageDocuments({ searchParams }: PageProps<"/documents">)
     <>
       <EnTete />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
-        <h1 className="text-2xl font-semibold text-zinc-900">Documents</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          La mémoire de NexaWorks : procédures, FAQ, comptes rendus, fiches…
-        </p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold text-zinc-900">Documents</h1>
+            <p className="mt-1 text-sm text-zinc-500">
+              La mémoire de NexaWorks : procédures, FAQ, comptes rendus, fiches…
+            </p>
+          </div>
+          <Link
+            href="/documents/nouveau"
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          >
+            + Ajouter un document
+          </Link>
+        </div>
         <Suspense fallback={<p className="mt-8 text-zinc-500">Chargement…</p>}>
           <ListeDocuments searchParams={searchParams} />
         </Suspense>
