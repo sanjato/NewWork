@@ -1,7 +1,8 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { indexerDocument } from "@/lib/ia/indexation";
+import { refresh } from "next/cache";
+import { documentsSansPassages, indexerDocument } from "@/lib/ia/indexation";
 
 export type EtatPreparation = { message?: string; erreur?: string };
 
@@ -21,12 +22,7 @@ export async function preparerDocuments(): Promise<EtatPreparation> {
     return { erreur: "Réservé à l'administrateur." };
   }
 
-  const [{ data: documents }, { data: dejaFaits }] = await Promise.all([
-    supabase.from("documents").select("id, titre, contenu"),
-    supabase.from("morceaux").select("id_document"),
-  ]);
-  const faits = new Set((dejaFaits ?? []).map((m) => m.id_document));
-  const aFaire = (documents ?? []).filter((d) => !faits.has(d.id));
+  const aFaire = await documentsSansPassages(supabase);
 
   if (aFaire.length === 0) {
     return { message: "Tous les documents sont déjà prêts pour l'assistant." };
@@ -43,6 +39,7 @@ export async function preparerDocuments(): Promise<EtatPreparation> {
     }
   }
 
+  refresh(); // met à jour le nombre affiché sur le tableau de bord
   const reussis = aFaire.length - echecs.length;
   return {
     message: `${reussis} document${reussis > 1 ? "s" : ""} préparé${reussis > 1 ? "s" : ""} (${passages} passages).`,

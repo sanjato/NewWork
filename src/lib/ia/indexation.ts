@@ -76,3 +76,17 @@ export async function indexerDocument(
 
   return passages.length;
 }
+
+// Documents qui n'ont aucun passage actif : l'assistant ne les connaît pas.
+export async function documentsSansPassages(supabase: SupabaseClient) {
+  const [{ data: documents }, { data: passages }] = await Promise.all([
+    supabase.from("documents").select("id, titre, contenu"),
+    supabase.from("morceaux").select("id_document").eq("actif", true),
+  ]);
+  const prets = new Set((passages ?? []).map((m) => m.id_document));
+  return (documents ?? []).filter((d) => !prets.has(d.id)) as {
+    id: string;
+    titre: string;
+    contenu: string;
+  }[];
+}

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { EnTete } from "@/components/en-tete";
 import { createClient } from "@/lib/supabase/server";
 import { PreparerDocuments } from "./preparer-documents";
+import { documentsSansPassages } from "@/lib/ia/indexation";
 import { dateCourte } from "../assistant/liste-conversations";
 
 // Page provisoire : le vrai tableau de bord viendra plus tard.
@@ -61,7 +62,9 @@ async function Bonjour() {
         {profil?.role === "admin" ? " (administrateur)" : ""}.
       </p>
       {profil?.role === "admin" && <AVerifier />}
-      {profil?.role === "admin" && <PreparerDocuments />}
+      {profil?.role === "admin" && (
+        <PreparerDocuments nbAPreparer={(await documentsSansPassages(supabase)).length} />
+      )}
     </>
   );
 }
