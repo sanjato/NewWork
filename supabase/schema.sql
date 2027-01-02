@@ -311,3 +311,28 @@ as $$
   order by m.vecteur operator(extensions.<=>) vecteur_question
   limit nombre;
 $$;
+
+
+-- ---------------------------------------------------------------------
+-- Fichiers originaux (PDF, Word) : stockage privé « documents ».
+-- Chaque fichier est rangé dans un dossier au nom de son auteur (son id).
+-- ---------------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'documents', 'documents', false, 10485760,
+  array['application/pdf',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
+)
+on conflict (id) do nothing;
+
+create policy "Lire les fichiers des documents" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'documents');
+
+create policy "Déposer un fichier dans son dossier" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'documents' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "Retirer un fichier de son dossier" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'documents' and (storage.foldername(name))[1] = auth.uid()::text);

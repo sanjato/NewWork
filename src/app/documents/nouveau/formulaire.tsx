@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { libellesType } from "@/lib/libelles";
 import { ajouterDocument, type EtatAjout } from "../actions";
 
@@ -13,6 +13,7 @@ const secteurs = ["artisans", "commerce", "restauration", "numérique"];
 
 export function FormulaireDocument({ tags }: { tags: { id: string; nom: string }[] }) {
   const [etat, action, enCours] = useActionState(ajouterDocument, {} as EtatAjout);
+  const [mode, setMode] = useState<"texte" | "fichier">("texte");
 
   return (
     <form action={action} className="mt-6 space-y-5 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
@@ -65,9 +66,32 @@ export function FormulaireDocument({ tags }: { tags: { id: string; nom: string }
       </fieldset>
 
       <div>
-        <label htmlFor="contenu" className={etiquette}>Texte du document</label>
-        <textarea id="contenu" name="contenu" required rows={14} className={champ}
-          placeholder="Tapez ou collez le texte du document ici…" />
+        <div className="mb-2 inline-grid grid-cols-2 rounded-lg bg-zinc-100 p-1 text-sm font-medium">
+          {(["texte", "fichier"] as const).map((m) => (
+            <button key={m} type="button" onClick={() => setMode(m)}
+              className={`rounded-md px-3 py-1.5 ${mode === m ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-700"}`}>
+              {m === "texte" ? "Coller le texte" : "Importer un fichier"}
+            </button>
+          ))}
+        </div>
+        {mode === "texte" ? (
+          <>
+            <label htmlFor="contenu" className="sr-only">Texte du document</label>
+            <textarea id="contenu" name="contenu" required rows={14} className={champ}
+              placeholder="Tapez ou collez le texte du document ici…" />
+          </>
+        ) : (
+          <>
+            <label htmlFor="fichier" className="sr-only">Fichier PDF ou Word</label>
+            <input id="fichier" name="fichier" type="file" required
+              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              className="block w-full rounded-lg border border-dashed border-zinc-300 bg-zinc-50 px-3 py-6 text-sm text-zinc-600 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-600 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-indigo-700" />
+            <p className="mt-1 text-xs text-zinc-500">
+              PDF ou Word (.docx), 10 Mo maximum. Le texte est lu automatiquement
+              et le fichier original reste téléchargeable.
+            </p>
+          </>
+        )}
       </div>
 
       <p className="rounded-lg bg-zinc-50 px-3 py-2 text-xs text-zinc-500">
@@ -82,7 +106,7 @@ export function FormulaireDocument({ tags }: { tags: { id: string; nom: string }
 
       <button type="submit" disabled={enCours}
         className="rounded-lg bg-indigo-600 px-5 py-2.5 font-medium text-white hover:bg-indigo-700 disabled:opacity-60">
-        {enCours ? "Enregistrement…" : "Publier le document"}
+        {enCours ? (mode === "fichier" ? "Lecture du fichier…" : "Enregistrement…") : "Publier le document"}
       </button>
     </form>
   );

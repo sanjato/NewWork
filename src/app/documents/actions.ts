@@ -4,6 +4,13 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { libellesType } from "@/lib/libelles";
 import { indexerDocument } from "@/lib/ia/indexation";
+import {
+  TAILLE_MAX_FICHIER,
+  extensionDe,
+  extraireTexte,
+  typesAcceptes,
+  type Extension,
+} from "@/lib/fichiers";
 
 export type EtatAjout = { erreur?: string };
 
@@ -14,20 +21,56 @@ export async function ajouterDocument(
   const texte = (nom: string) => String(formData.get(nom) ?? "").trim();
   const titre = texte("titre");
   const type = texte("type");
-  const contenu = texte("contenu");
   const client = texte("client") || null;
   const secteur = texte("secteur").toLowerCase() || null;
+  const fichier = formData.get("fichier");
+  const avecFichier = fichier instanceof File && fichier.size > 0;
 
-  if (!titre || !contenu) {
-    return { erreur: "Le titre et le texte du document sont obligatoires." };
-  }
+  if (!titre) return { erreur: "Le titre est obligatoire." };
   if (!(type in libellesType)) {
     return { erreur: "Choisissez un type de document." };
   }
 
+  // Texte collé, ou texte lu dans le fichier PDF / Word.
+  let contenu = texte("contenu");
+  let extension: Extension | null = null;
+  if (avecFichier) {
+    extension = extensionDe(fichier.name);
+    if (!extension) return { erreur: "Seuls les fichiers PDF et Word (.docx) sont acceptés." };
+    if (fichier.size > TAILLE_MAX_FICHIER) {
+      return { erreur: "Fichier trop lourd : 10 Mo maximum." };
+    }
+    try {
+      contenu = await extraireTexte(fichier, extension);
+    } catch (erreur) {
+      console.error("Lecture du fichier impossible :", erreur);
+      return { erreur: "Impossible de lire ce fichier. Est-il protégé par un mot de passe ?" };
+    }
+    if (contenu.length < 20) {
+      return {
+        erreur:
+          "Aucun texte trouvé dans ce fichier. S'il s'agit d'un document scanné (une image), collez plutôt son texte.",
+      };
+    }
+  }
+  if (!contenu) return { erreur: "Collez le texte du document ou importez un fichier." };
+
   const supabase = await createClient();
   const { data: session } = await supabase.auth.getClaims();
   if (!session?.claims) redirect("/connexion");
+
+  // Le fichier original est rangé dans le stockage privé « documents ».
+  let cheminFichier: string | null = null;
+  if (avecFichier && extension) {
+    cheminFichier = `${session.claims.sub}/${crypto.randomUUID()}.${extension}`;
+    const { error: erreurEnvoi } = await supabase.storage
+      .from("documents")
+      .upload(cheminFichier, fichier, { contentType: typesAcceptes[extension] });
+    if (erreurEnvoi) {
+      console.error("Envoi du fichier impossible :", erreurEnvoi.message);
+      return { erreur: "Le fichier n'a pas pu être enregistré. Réessayez." };
+    }
+  }
 
   // Le statut est toujours « non vérifié » : la base refuse tout autre statut
   // pour un membre (règle « Ajouter ses documents »).
@@ -39,12 +82,16 @@ export async function ajouterDocument(
       contenu,
       client,
       secteur,
+      fichier_url: cheminFichier,
       statut: "non_verifie",
       id_utilisateur: session.claims.sub,
     })
     .select("id")
     .single();
 
+  if ((error || !doc) && cheminFichier) {
+    await supabase.storage.from("documents").remove([cheminFichier]);
+  }
   if (error || !doc) {
     return { erreur: "L'enregistrement a échoué. Réessayez." };
   }

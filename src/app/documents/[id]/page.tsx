@@ -61,7 +61,7 @@ async function Document({
   const { data: doc } = await supabase
     .from("documents")
     .select(
-      "titre, contenu, type, statut, client, secteur, cree_le, utilisateurs(nom), documents_tags(tags(nom))",
+      "titre, contenu, type, statut, client, secteur, cree_le, fichier_url, utilisateurs(nom), documents_tags(tags(nom))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -124,6 +124,15 @@ async function Document({
             </span>
           ))}
         </div>
+      )}
+
+      {doc.fichier_url && (
+        <a
+          href={`/documents/${id}/fichier`}
+          className="mt-5 inline-flex items-center gap-2 rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+        >
+          ↓ Télécharger le fichier original ({doc.fichier_url.split(".").pop()?.toUpperCase()})
+        </a>
       )}
 
       {doc.statut === "non_verifie" && (

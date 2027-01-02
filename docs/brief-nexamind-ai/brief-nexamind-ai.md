@@ -1,10 +1,10 @@
 ---
 title: "NexaMind AI — Note de cadrage"
 template: brief
-version: 1.4.0
+version: 1.5.0
 status: final
 created: "2026-12-25"
-updated: "2026-12-31"
+updated: "2027-01-02"
 sources:
   - "Sujet du challenge NexaMind AI (NexaWorks)"
 ---
@@ -108,7 +108,7 @@ Les clients de NexaWorks en profitent aussi : réponses plus rapides, qualité d
 
 - Création de compte et connexion, limitées aux adresses e-mail de NexaWorks (@nexaworks.fr), avec confirmation par e-mail. Pour la démonstration, une adresse de test personnelle (et ses variantes « + ») est aussi autorisée, afin de pouvoir recevoir les e-mails de confirmation
 - Tableau de bord pour consulter et ajouter des documents
-- Ajout par texte collé, puis par fichier PDF
+- Ajout par texte collé, ou par fichier PDF ou Word (.docx)
 - Type, client, secteur, tags, date, auteur et statut sur chaque document
 - Recherche par mots et par filtres
 - Assistant IA avec sources citées (RAG)
@@ -121,7 +121,7 @@ Les clients de NexaWorks en profitent aussi : réponses plus rapides, qualité d
 - Historique des recherches
 - Référents attribués par secteur d'activité
 - Détection des doublons
-- Documents Word, e-mails et connexion à Google Drive
+- Tableaux Excel, images (lecture du texte dans l'image), e-mails et connexion à Google Drive
 - Accès pour d'autres entreprises, chacune dans un espace cloisonné
 
 ## 7. Choix techniques
