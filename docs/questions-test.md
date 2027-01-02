@@ -21,8 +21,27 @@ La plupart n'emploient pas les mots du document : l'assistant doit comprendre le
 
 ## Résultats
 
-À remplir quand l'assistant sera prêt.
-
 | Date | Bonnes réponses | Remarques |
 |------|-----------------|-----------|
-|      |   / 10          |           |
+| 2 janvier 2027 | **10 / 10** | Objectif de la note de cadrage (8 / 10) dépassé. Modèle : gemini-3.5-flash-lite ; vecteurs : gemini-embedding-001. Chaque question posée dans une nouvelle conversation. |
+
+### Détail du 2 janvier 2027
+
+| # | Résultat | Ce que l'assistant a répondu |
+|---|----------|------------------------------|
+| 1 | ✅ | 0,40 € par km, sous 30 jours. N'a **pas** utilisé l'ancienne note de frais archivée (0,35 €). |
+| 2 | ✅ | Un parrain ou une marraine pendant 3 mois, café chaque semaine. |
+| 3 | ✅ | Les 5 étapes dans l'ordre (rendez-vous découverte, questionnaire, diagnostic sous 5 jours ouvrés, proposition, kit de démarrage). |
+| 4 | ✅ | 2 jours maximum, présence obligatoire le mardi. A compris « bosser de chez moi » = télétravail. |
+| 5 | ✅ | Situe les 21 jours entre J+15 (appel) et J+30 (lettre officielle). Formulation perfectible : « vous auriez dû appeler » plutôt que « appelez maintenant ». |
+| 6 | ✅ | 4 500 €, avec l'acompte de 30 %. |
+| 7 | ✅ | Visio le mardi matin, e-mail plutôt que téléphone. A compris « patron » = dirigeant (Karim Benali). |
+| 8 | ✅ | Sous 24 heures, **avec l'avertissement** « document non vérifié » en première ligne et la pastille sur la source. |
+| 9 | ✅ | Phase 3 en cours, délai passé de 5 à 2 jours, objectif de 24 h pas encore atteint. Le document étant passé « Non vérifié » pendant les tests, l'assistant l'a signalé. |
+| 10 | ✅ | « Je n'ai pas trouvé cette information dans les documents de NexaWorks. » Aucune invention, aucune confusion avec les repas remboursés de la note de frais. |
+
+**Test supplémentaire (hors liste) :** « Comment aller aux États-Unis ? » → l'assistant répond qu'il n'a pas trouvé l'information.
+
+**Test de mise à jour :** après modification de la « FAQ : outils internes » (lien valable 30 minutes → 1 heure), l'assistant répond bien « 1 heure ».
+
+**Test de conversation existante :** après modification du compte rendu de la Boulangerie Martin (budget 4 500 € → 5 000 €), l'ancienne conversation de la question 6 garde sa réponse et sa source, avec la mention « Modifié depuis cette réponse ».

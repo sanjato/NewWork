@@ -1,5 +1,6 @@
 import Form from "next/form";
 import Link from "next/link";
+import { FiltreMenu } from "./filtre-menu";
 import { Suspense } from "react";
 import { EnTete } from "@/components/en-tete";
 import { createClient } from "@/lib/supabase/server";
@@ -142,7 +143,6 @@ async function ListeDocuments({
   }
 
   const documents = (data ?? []) as LigneDocument[];
-  const liste = "rounded-lg border border-zinc-300 bg-white px-2 py-2 text-sm text-zinc-700";
 
   return (
     <>
@@ -171,30 +171,30 @@ async function ListeDocuments({
           </button>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <select name="type" defaultValue={filtres.type} aria-label="Type" className={liste}>
+          <FiltreMenu name="type" defaultValue={filtres.type} aria-label="Type">
             <option value="">Tous les types</option>
             {Object.entries(libellesType).map(([valeur, libelle]) => (
               <option key={valeur} value={valeur}>{libelle}</option>
             ))}
-          </select>
-          <select name="secteur" defaultValue={filtres.secteur} aria-label="Secteur" className={liste}>
+          </FiltreMenu>
+          <FiltreMenu name="secteur" defaultValue={filtres.secteur} aria-label="Secteur">
             <option value="">Tous les secteurs</option>
             {secteurs.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-          <select name="client" defaultValue={filtres.client} aria-label="Client" className={liste}>
+          </FiltreMenu>
+          <FiltreMenu name="client" defaultValue={filtres.client} aria-label="Client">
             <option value="">Tous les clients</option>
             {clients.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-          <select name="tag" defaultValue={filtres.tag} aria-label="Tag" className={liste}>
+          </FiltreMenu>
+          <FiltreMenu name="tag" defaultValue={filtres.tag} aria-label="Tag">
             <option value="">Tous les tags</option>
             {(tousTags ?? []).map((t) => <option key={t.nom} value={t.nom}>#{t.nom}</option>)}
-          </select>
+          </FiltreMenu>
           {!voirArchives && (
-            <select name="statut" defaultValue={filtres.statut} aria-label="Statut" className={liste}>
+            <FiltreMenu name="statut" defaultValue={filtres.statut} aria-label="Statut">
               <option value="">Tous les statuts</option>
               <option value="verifie">Vérifié</option>
               <option value="non_verifie">Non vérifié</option>
-            </select>
+            </FiltreMenu>
           )}
           {rechercheActive && (
             <Link
