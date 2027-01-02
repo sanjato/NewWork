@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EnTete } from "@/components/en-tete";
 import { createClient } from "@/lib/supabase/server";
+import { changerStatut } from "../actions";
 import {
   couleursStatut,
   formaterDate,
@@ -10,16 +11,13 @@ import {
   libellesType,
 } from "@/lib/libelles";
 
-export default function PageDocument({ params }: PageProps<"/documents/[id]">) {
+export default function PageDocument({ params, searchParams }: PageProps<"/documents/[id]">) {
   return (
     <>
       <EnTete />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
-        <Link href="/documents" className="text-sm text-zinc-500 hover:text-zinc-700">
-          ← Retour aux documents
-        </Link>
         <Suspense fallback={<p className="mt-8 text-zinc-500">Chargement…</p>}>
-          <Document params={params} />
+          <Document params={params} searchParams={searchParams} />
         </Suspense>
       </main>
     </>
@@ -31,8 +29,30 @@ function enListe<T>(valeur: T | T[] | null | undefined): T[] {
   return Array.isArray(valeur) ? valeur : [valeur];
 }
 
-async function Document({ params }: { params: PageProps<"/documents/[id]">["params"] }) {
+// La liste d'où l'on vient (?retour=…), pour le lien « ← Retour ».
+function lienRetour(retour: string) {
+  const criteres = new URLSearchParams(retour);
+  const cles = [...criteres.keys()];
+  const libelle =
+    cles.length === 1 && criteres.get("statut") === "non_verifie"
+      ? "Retour aux documents à vérifier"
+      : cles.length > 0
+        ? "Retour aux résultats"
+        : "Retour aux documents";
+  return { href: cles.length ? `/documents?${criteres}` : "/documents", libelle };
+}
+
+async function Document({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/documents/[id]">["params"];
+  searchParams: PageProps<"/documents/[id]">["searchParams"];
+}) {
   const { id } = await params;
+  const brut = (await searchParams).retour;
+  const retour = (Array.isArray(brut) ? brut[0] : brut) ?? "";
+  const lien = lienRetour(retour);
 
   // Un identifiant mal formé ferait échouer la requête : on affiche « introuvable ».
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -48,11 +68,21 @@ async function Document({ params }: { params: PageProps<"/documents/[id]">["para
 
   if (!doc) notFound();
 
+  const { data: session } = await supabase.auth.getClaims();
+  const { data: profil } = session?.claims
+    ? await supabase.from("utilisateurs").select("role").eq("id", session.claims.sub).single()
+    : { data: null };
+  const estAdmin = profil?.role === "admin";
+
   const auteur = enListe(doc.utilisateurs as { nom: string } | { nom: string }[] | null)[0]?.nom;
   const tags = (doc.documents_tags as { tags: { nom: string } | { nom: string }[] | null }[])
     .flatMap((lien) => enListe(lien.tags).map((t) => t.nom));
 
   return (
+    <>
+    <Link href={lien.href} className="text-sm text-zinc-500 hover:text-zinc-700">
+      ← {lien.libelle}
+    </Link>
     <article className="mt-4 rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">
       <div className="flex items-center gap-2 text-sm">
         <span className="font-medium text-indigo-600">
@@ -107,9 +137,58 @@ async function Document({ params }: { params: PageProps<"/documents/[id]">["para
         </p>
       )}
 
+      {estAdmin && <Administration id={id} statut={doc.statut} retour={retour} />}
+
       <div className="mt-6 whitespace-pre-line border-t border-zinc-100 pt-6 leading-7 text-zinc-800">
         {doc.contenu}
       </div>
     </article>
+    </>
+  );
+}
+
+// Boutons de l'administrateur, selon le statut actuel du document.
+function Administration({ id, statut, retour }: { id: string; statut: string; retour: string }) {
+  const actions: { statut: string; libelle: string; principal?: boolean }[] =
+    statut === "non_verifie"
+      ? [
+          { statut: "verifie", libelle: "✓ Marquer comme vérifié", principal: true },
+          { statut: "archive", libelle: "Archiver" },
+        ]
+      : statut === "verifie"
+        ? [
+            { statut: "non_verifie", libelle: "Repasser en non vérifié" },
+            { statut: "archive", libelle: "Archiver" },
+          ]
+        : [{ statut: "non_verifie", libelle: "Désarchiver", principal: true }];
+
+  return (
+    <div className="mt-6 rounded-lg border border-indigo-100 bg-indigo-50/50 px-4 py-3">
+      <p className="text-sm font-medium text-zinc-700">Administration</p>
+      <p className="mt-0.5 text-xs text-zinc-500">
+        {statut === "archive"
+          ? "Désarchivé, le document repasse en « Non vérifié »."
+          : "Un document archivé n'est plus utilisé par l'assistant."}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {actions.map((a) => (
+          <form key={a.statut} action={changerStatut}>
+            <input type="hidden" name="id" value={id} />
+            <input type="hidden" name="statut" value={a.statut} />
+            <input type="hidden" name="retour" value={retour} />
+            <button
+              type="submit"
+              className={
+                a.principal
+                  ? "rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700"
+                  : "rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+              }
+            >
+              {a.libelle}
+            </button>
+          </form>
+        ))}
+      </div>
+    </div>
   );
 }

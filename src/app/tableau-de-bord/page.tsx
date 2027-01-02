@@ -60,6 +60,7 @@ async function Bonjour() {
         Vous êtes connecté à NexaMind
         {profil?.role === "admin" ? " (administrateur)" : ""}.
       </p>
+      {profil?.role === "admin" && <AVerifier />}
       {profil?.role === "admin" && <PreparerDocuments />}
     </>
   );
@@ -102,5 +103,26 @@ async function DernieresConversations() {
         </ul>
       )}
     </div>
+  );
+}
+
+// Nombre de documents en attente de vérification (administrateur).
+async function AVerifier() {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("documents")
+    .select("id", { count: "exact", head: true })
+    .eq("statut", "non_verifie");
+
+  if (!count) {
+    return <p className="mt-4 text-sm text-green-700">Tous les documents sont vérifiés.</p>;
+  }
+  return (
+    <Link
+      href="/documents?statut=non_verifie"
+      className="mt-4 inline-block rounded-full bg-amber-50 px-3 py-1 text-sm font-medium text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100"
+    >
+      {count} document{count > 1 ? "s" : ""} à vérifier →
+    </Link>
   );
 }

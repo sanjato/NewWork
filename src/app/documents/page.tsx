@@ -77,6 +77,17 @@ async function ListeDocuments({
   };
   const rechercheActive = Object.values(filtres).some(Boolean);
 
+  // Recherche en cours, transmise au document pour que « ← Retour » y ramène.
+  const recherche = new URLSearchParams(
+    Object.entries({ ...filtres, archives: voirArchives ? "1" : "" }).filter(([, v]) => v),
+  ).toString();
+  const message =
+    lire(params.ok) === "verifie"
+      ? "Document vérifié."
+      : lire(params.ok) === "archive"
+        ? "Document archivé."
+        : null;
+
   const supabase = await createClient();
 
   // Valeurs proposées dans les listes de filtres.
@@ -196,6 +207,12 @@ async function ListeDocuments({
         </div>
       </Form>
 
+      {message && (
+        <p role="status" className="mt-4 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
+          ✓ {message}
+        </p>
+      )}
+
       {rechercheActive && (
         <p className="mt-4 text-sm text-zinc-600">
           {documents.length === 0
@@ -224,7 +241,7 @@ async function ListeDocuments({
             return (
               <li key={doc.id}>
                 <Link
-                  href={`/documents/${doc.id}`}
+                  href={`/documents/${doc.id}${recherche ? `?retour=${encodeURIComponent(recherche)}` : ""}`}
                   className="flex h-full flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:border-indigo-300 hover:shadow"
                 >
                   <div className="flex items-center gap-2 text-xs">

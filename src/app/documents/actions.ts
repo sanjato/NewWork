@@ -98,3 +98,38 @@ export async function ajouterDocument(
 
   redirect(`/documents/${doc.id}`);
 }
+
+// Changement de statut par l'administrateur : vérifier, archiver, désarchiver.
+// La base refuse aussi ce changement à un membre (règle « Modifier ses documents ou admin »).
+export async function changerStatut(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const statut = String(formData.get("statut") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !["verifie", "non_verifie", "archive"].includes(statut)) {
+    return;
+  }
+
+  const supabase = await createClient();
+  const { data: session } = await supabase.auth.getClaims();
+  if (!session?.claims) redirect("/connexion");
+
+  const { data: profil } = await supabase
+    .from("utilisateurs")
+    .select("role")
+    .eq("id", session.claims.sub)
+    .single();
+  if (profil?.role !== "admin") return;
+
+  const { error } = await supabase.from("documents").update({ statut }).eq("id", id);
+  if (error) console.error("Changement de statut impossible :", error.message);
+
+  // Venu de la liste « à vérifier » : on y retourne pour enchaîner,
+  // puisque le document n'en fait plus partie.
+  const retour = new URLSearchParams(String(formData.get("retour") ?? ""));
+  if (!error && retour.get("statut") === "non_verifie" && statut !== "non_verifie") {
+    retour.set("ok", statut);
+    redirect(`/documents?${retour}`);
+  }
+
+  const suite = retour.toString();
+  redirect(`/documents/${id}${suite ? `?retour=${encodeURIComponent(suite)}` : ""}`);
+}
