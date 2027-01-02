@@ -1,7 +1,7 @@
 ---
 title: "NexaMind AI — Note de cadrage"
 template: brief
-version: 1.6.0
+version: 1.7.0
 status: final
 created: "2026-12-25"
 updated: "2027-01-02"
@@ -17,7 +17,7 @@ NexaWorks aide des indépendants, des petites entreprises et des équipes projet
 
 **NexaMind AI est la mémoire collective de NexaWorks.** Dans cette application web interne, les employés déposent leurs documents et posent leurs questions à un assistant IA. L'assistant répond uniquement à partir de ces documents et cite toujours ses sources. Il signale les documents non vérifiés et reconnaît quand il ne sait pas.
 
-Le MVP vise un parcours complet et démontrable : connexion, ajout de documents, recherche, assistant avec sources et historique des conversations.
+Le MVP vise un parcours complet et démontrable : connexion, ajout de documents, recherche, assistant avec sources, historique des conversations et espace personnel.
 
 ## 2. Problème
 
@@ -67,6 +67,7 @@ Les conversations avec l'assistant restent privées : chacun ne voit que les sie
 3. Il cherche un document par mots ou par filtres.
 4. Il pose une question à l'assistant, qui rédige une réponse à partir des documents et cite ses sources.
 5. Il retrouve ses conversations dans l'historique.
+6. Depuis le menu de son avatar, il gère son espace personnel : ses informations, sa photo, son mot de passe et ses documents.
 
 ### Le rangement des documents
 
@@ -109,6 +110,8 @@ Les clients de NexaWorks en profitent aussi : réponses plus rapides, qualité d
 ### Dans le MVP
 
 - Création de compte et connexion, limitées aux adresses e-mail de NexaWorks (@nexaworks.fr), avec confirmation par e-mail. Pour la démonstration, une adresse de test personnelle (et ses variantes « + ») est aussi autorisée, afin de pouvoir recevoir les e-mails de confirmation
+- « Mot de passe oublié » : un lien envoyé par e-mail permet d'en choisir un nouveau. Un bouton en forme d'œil affiche ou cache le mot de passe en cours de saisie
+- Espace « Mon compte », ouvert depuis le menu de l'avatar : nom et photo de profil, changement de mot de passe et liste de ses documents
 - Tableau de bord pour consulter et ajouter des documents
 - Modification de ses documents (le document repasse « Non vérifié »)
 - Ajout par texte collé, ou par fichier PDF ou Word (.docx)
@@ -132,7 +135,7 @@ Les clients de NexaWorks en profitent aussi : réponses plus rapides, qualité d
 
 | Besoin | Outil | Pourquoi |
 |---|---|---|
-| Comptes, base de données et fichiers | Supabase (dont Storage, espace privé pour les fichiers originaux) | Tout est réuni au même endroit, avec des règles d'accès aux données |
+| Comptes, base de données et fichiers | Supabase (dont Storage : espace privé pour les fichiers originaux, espace public pour les photos de profil) | Tout est réuni au même endroit, avec des règles d'accès aux données |
 | Base vectorielle | pgvector, dans Supabase | Pas besoin d'un outil supplémentaire |
 | Vecteurs | Gemini (gemini-embedding-001, 768 dimensions) | Multilingue, avec une offre gratuite |
 | Rédaction des réponses | Gemini (gemini-3.5-flash-lite) | Même fournisseur que pour les vecteurs, avec une offre gratuite |
@@ -148,7 +151,7 @@ Les clients de NexaWorks en profitent aussi : réponses plus rapides, qualité d
 L'application est construite en dialoguant avec l'IA, étape par étape :
 
 1. Cadrer le besoin et modéliser la base de données.
-2. Construire une fonctionnalité à la fois : connexion, documents, assistant, puis tags et vérification.
+2. Construire une fonctionnalité à la fois : connexion, documents, assistant, puis tags, vérification et espace personnel.
 3. Tester chaque fonctionnalité avant de passer à la suivante.
 4. Corriger et améliorer à partir des résultats obtenus.
 

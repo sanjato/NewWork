@@ -93,7 +93,7 @@
   <h2><span class="num">1</span>Résumé</h2>
   <p>NexaWorks aide des indépendants, des petites entreprises et des équipes projet à organiser leurs activités. Au fil du temps, l'entreprise a accumulé un savoir-faire précieux, mais éparpillé dans de nombreux documents. Ses employés perdent du temps à chercher l'information, et les nouveaux arrivants mettent longtemps à devenir autonomes.</p>
   <p><strong>NexaMind AI est la mémoire collective de NexaWorks.</strong> Dans cette application web interne, les employés déposent leurs documents et posent leurs questions à un assistant IA. L'assistant répond uniquement à partir de ces documents et cite toujours ses sources. Il signale les documents non vérifiés et reconnaît quand il ne sait pas.</p>
-  <p>Le MVP vise un parcours complet et démontrable : connexion, ajout de documents, recherche, assistant avec sources et historique des conversations.</p>
+  <p>Le MVP vise un parcours complet et démontrable : connexion, ajout de documents, recherche, assistant avec sources, historique des conversations et espace personnel.</p>
 </section>
 
 <section id="probleme">
@@ -168,6 +168,7 @@
     <li>Il cherche un document par mots ou par filtres.</li>
     <li>Il pose une question à l'assistant, qui rédige une réponse à partir des documents et cite ses sources.</li>
     <li>Il retrouve ses conversations dans l'historique.</li>
+    <li>Depuis le menu de son avatar, il gère son espace personnel : ses informations, sa photo, son mot de passe et ses documents.</li>
   </ol>
   <h3>Le rangement des documents</h3>
   <p>Chaque document comporte :</p>
@@ -209,6 +210,8 @@
   <div class="cols">
     <div class="box in"><h3>✅ Dans le MVP</h3><ul>
       <li>Création de compte et connexion, limitées aux adresses e-mail de NexaWorks (@nexaworks.fr), avec confirmation par e-mail. Pour la démonstration, une adresse de test personnelle (et ses variantes « + ») est aussi autorisée, afin de pouvoir recevoir les e-mails de confirmation</li>
+      <li>« Mot de passe oublié » : un lien envoyé par e-mail permet d'en choisir un nouveau. Un bouton en forme d'œil affiche ou cache le mot de passe en cours de saisie</li>
+      <li>Espace « Mon compte », ouvert depuis le menu de l'avatar : nom et photo de profil, changement de mot de passe et liste de ses documents</li>
       <li>Tableau de bord pour consulter et ajouter des documents</li>
       <li>Ajout par texte collé, ou par fichier PDF ou Word (.docx)</li>
       <li>Type, client, secteur, tags, date, auteur et statut sur chaque document</li>
@@ -235,7 +238,7 @@
   <table>
     <thead><tr><th>Besoin</th><th>Outil</th><th>Pourquoi</th></tr></thead>
     <tbody>
-      <tr><td>Comptes, base de données et fichiers</td><td><strong>Supabase</strong> (dont Storage, espace privé pour les fichiers originaux)</td><td>Tout est réuni au même endroit, avec des règles d'accès aux données</td></tr>
+      <tr><td>Comptes, base de données et fichiers</td><td><strong>Supabase</strong> (dont Storage : espace privé pour les fichiers originaux, espace public pour les photos de profil)</td><td>Tout est réuni au même endroit, avec des règles d'accès aux données</td></tr>
       <tr><td>Base vectorielle</td><td><strong>pgvector</strong>, dans Supabase</td><td>Pas besoin d'un outil supplémentaire</td></tr>
       <tr><td>Vecteurs</td><td><strong>Gemini</strong> (gemini-embedding-001, 768 dimensions)</td><td>Multilingue, avec une offre gratuite</td></tr>
       <tr><td>Rédaction des réponses</td><td><strong>Gemini</strong> (gemini-3.5-flash-lite)</td><td>Même fournisseur que pour les vecteurs, avec une offre gratuite</td></tr>
@@ -258,7 +261,7 @@
   </div>
   <ol class="list">
     <li>Cadrer le besoin et modéliser la base de données.</li>
-    <li>Construire une fonctionnalité à la fois : connexion, documents, assistant, puis tags et vérification.</li>
+    <li>Construire une fonctionnalité à la fois : connexion, documents, assistant, puis tags, vérification et espace personnel.</li>
     <li>Tester chaque fonctionnalité avant de passer à la suivante.</li>
     <li>Corriger et améliorer à partir des résultats obtenus.</li>
   </ol>
