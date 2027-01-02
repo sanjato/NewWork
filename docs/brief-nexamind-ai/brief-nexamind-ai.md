@@ -1,7 +1,7 @@
 ---
 title: "NexaMind AI — Note de cadrage"
 template: brief
-version: 1.5.0
+version: 1.6.0
 status: final
 created: "2026-12-25"
 updated: "2027-01-02"
@@ -52,9 +52,9 @@ Les informations de NexaWorks sont dispersées : documents internes, notes de r�
 ### Deux rôles
 
 - **Membre :** il consulte tous les documents, en ajoute et modifie les siens.
-- **Administrateur (référent) :** il peut aussi vérifier, modifier, archiver ou supprimer tous les documents.
+- **Administrateur (référent) :** il peut aussi vérifier, modifier ou archiver tous les documents.
 
-Le premier administrateur est créé à l'installation. Il peut ensuite nommer d'autres administrateurs.
+Le premier administrateur est nommé directement dans la base de données à l'installation. Un écran pour nommer d'autres administrateurs est prévu plus tard.
 
 Les conversations avec l'assistant restent privées : chacun ne voit que les siennes.
 
@@ -80,7 +80,7 @@ Chaque document comporte :
 
 ### La vérification des documents
 
-Tout employé publie librement. Le document est « Non vérifié » jusqu'à ce qu'un administrateur le passe à « Vérifié ». L'assistant privilégie les documents vérifiés et signale lorsqu'il en utilise un qui ne l'est pas. Il n'utilise pas les documents archivés.
+Tout employé publie librement. Le document est « Non vérifié » jusqu'à ce qu'un administrateur le passe à « Vérifié ». Si son auteur le modifie, il repasse « Non vérifié ». L'assistant signale lorsqu'il utilise un document qui n'est pas vérifié. Il n'utilise pas les documents archivés.
 
 ### Le fonctionnement de l'assistant (RAG)
 
@@ -89,6 +89,8 @@ Tout employé publie librement. Le document est « Non vérifié » jusqu'à ce 
 3. Quand l'utilisateur pose une question, l'application retrouve les passages dont le sens est le plus proche.
 4. Ces passages sont transmis à l'IA avec la question.
 5. L'IA rédige une réponse et cite les passages utilisés, avec leur document. Si aucun passage ne convient, elle indique qu'elle n'a pas trouvé l'information.
+
+À chaque modification d'un document, il est redécoupé et l'assistant utilise la nouvelle version. Les anciens passages sont mis de côté : les anciennes réponses gardent leurs sources, marquées « Modifié depuis cette réponse ».
 
 ## 5. Ce qui le rend différent
 
@@ -108,12 +110,13 @@ Les clients de NexaWorks en profitent aussi : réponses plus rapides, qualité d
 
 - Création de compte et connexion, limitées aux adresses e-mail de NexaWorks (@nexaworks.fr), avec confirmation par e-mail. Pour la démonstration, une adresse de test personnelle (et ses variantes « + ») est aussi autorisée, afin de pouvoir recevoir les e-mails de confirmation
 - Tableau de bord pour consulter et ajouter des documents
+- Modification de ses documents (le document repasse « Non vérifié »)
 - Ajout par texte collé, ou par fichier PDF ou Word (.docx)
 - Type, client, secteur, tags, date, auteur et statut sur chaque document
 - Recherche par mots et par filtres
 - Assistant IA avec sources citées (RAG)
 - Historique des conversations
-- Vérification des documents par les administrateurs
+- Vérification et archivage des documents par les administrateurs
 - Jeu de documents fictifs et réalistes pour la démonstration
 
 ### Plus tard
@@ -121,6 +124,7 @@ Les clients de NexaWorks en profitent aussi : réponses plus rapides, qualité d
 - Historique des recherches
 - Référents attribués par secteur d'activité
 - Détection des doublons
+- Suppression définitive d'un document et écran pour nommer des administrateurs
 - Tableaux Excel, images (lecture du texte dans l'image), e-mails et connexion à Google Drive
 - Accès pour d'autres entreprises, chacune dans un espace cloisonné
 
@@ -128,11 +132,14 @@ Les clients de NexaWorks en profitent aussi : réponses plus rapides, qualité d
 
 | Besoin | Outil | Pourquoi |
 |---|---|---|
-| Comptes, base de données et fichiers | Supabase | Tout est réuni au même endroit, avec des règles d'accès aux données |
+| Comptes, base de données et fichiers | Supabase (dont Storage, espace privé pour les fichiers originaux) | Tout est réuni au même endroit, avec des règles d'accès aux données |
 | Base vectorielle | pgvector, dans Supabase | Pas besoin d'un outil supplémentaire |
-| Vecteurs | Gemini (gemini-embedding-2) | Multilingue, avec une offre gratuite |
-| Rédaction des réponses | Gemini | Même fournisseur que pour les vecteurs, avec une offre gratuite |
+| Vecteurs | Gemini (gemini-embedding-001, 768 dimensions) | Multilingue, avec une offre gratuite |
+| Rédaction des réponses | Gemini (gemini-3.5-flash-lite) | Même fournisseur que pour les vecteurs, avec une offre gratuite |
 | Application web (pages et serveur) | Next.js | Plus de liberté qu'un outil clé en main ; les clés secrètes restent côté serveur |
+| Lecture des PDF et Word | unpdf et mammoth | Le texte est lu sur le serveur, sans passer par un service extérieur |
+
+**gemini-3.5-flash-lite** a été retenu pour rédiger les réponses : c'est le modèle que Google recommande aux nouveaux comptes gratuits, les autres modèles testés (gemini-2.5-flash, gemini-flash-latest) refusant la clé ou ne répondant pas.
 
 **Confidentialité.** Pour répondre, l'application envoie des passages de documents à un service d'IA externe. Le MVP utilise donc uniquement des documents fictifs. En production, NexaWorks devrait choisir une offre IA garantissant la confidentialité de ses données.
 

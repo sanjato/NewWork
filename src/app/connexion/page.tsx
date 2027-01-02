@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { creerCompte, seConnecter, type EtatFormulaire } from "./actions";
+import { ChampMotDePasse } from "@/components/champ-mot-de-passe";
 
 const etatVide: EtatFormulaire = {};
 
@@ -66,8 +68,12 @@ export default function PageConnexion() {
                 <label htmlFor="mot_de_passe" className={etiquette}>
                   Mot de passe
                 </label>
-                <input id="mot_de_passe" name="mot_de_passe" type="password"
+                <ChampMotDePasse id="mot_de_passe" name="mot_de_passe"
                   required autoComplete="current-password" className={champ} />
+                <Link href="/mot-de-passe-oublie"
+                  className="mt-1 inline-block text-xs text-indigo-600 hover:underline">
+                  Mot de passe oublié ?
+                </Link>
               </div>
               <button type="submit" disabled={connexionEnCours} className={bouton}>
                 {connexionEnCours ? "Connexion…" : "Se connecter"}
@@ -94,7 +100,7 @@ export default function PageConnexion() {
                 <label htmlFor="mdp-inscription" className={etiquette}>
                   Mot de passe
                 </label>
-                <input id="mdp-inscription" name="mot_de_passe" type="password"
+                <ChampMotDePasse id="mdp-inscription" name="mot_de_passe"
                   required minLength={8} autoComplete="new-password"
                   className={champ} />
                 <p className="mt-1 text-xs text-zinc-500">8 caractères minimum</p>

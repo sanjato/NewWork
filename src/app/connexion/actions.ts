@@ -117,3 +117,53 @@ export async function seDeconnecter() {
   await supabase.auth.signOut();
   redirect("/connexion");
 }
+
+// ---------------------------------------------------------------------
+// Mot de passe oublié : envoi d'un lien par e-mail
+// ---------------------------------------------------------------------
+export async function demanderReinitialisation(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!email) return { erreur: "Indiquez votre adresse e-mail." };
+
+  const origine = (await headers()).get("origin") ?? "http://localhost:3000";
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origine}/auth/confirm?suivant=/nouveau-mot-de-passe`,
+  });
+  if (error?.code === "over_email_send_rate_limit") {
+    return { erreur: "Trop d'essais. Réessayez dans quelques minutes." };
+  }
+
+  // Même message que l'adresse existe ou non : on ne révèle pas qui a un compte.
+  return {
+    info: "Si un compte existe avec cette adresse, un e-mail vient de vous être envoyé. Cliquez sur le lien qu'il contient pour choisir un nouveau mot de passe.",
+  };
+}
+
+// ---------------------------------------------------------------------
+// Nouveau mot de passe, après le clic sur le lien de l'e-mail
+// ---------------------------------------------------------------------
+export async function definirNouveauMotDePasse(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const nouveau = String(formData.get("nouveau") ?? "");
+  const confirmation = String(formData.get("confirmation") ?? "");
+  if (nouveau.length < 8) return { erreur: "Le mot de passe doit faire au moins 8 caractères." };
+  if (nouveau !== confirmation) return { erreur: "Les deux mots de passe ne sont pas identiques." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password: nouveau });
+  if (error) return { erreur: messageMotDePasse(error.code) };
+
+  redirect("/mon-compte?ok=mot-de-passe");
+}
+
+function messageMotDePasse(code: string | undefined) {
+  if (code === "same_password") return "Le nouveau mot de passe doit être différent de l'ancien.";
+  if (code === "weak_password") return "Mot de passe trop faible : choisissez-en un plus long.";
+  return "Le mot de passe n'a pas pu être changé. Réessayez.";
+}

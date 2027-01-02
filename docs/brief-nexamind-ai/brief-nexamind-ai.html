@@ -146,9 +146,9 @@
   <h3>Deux rôles</h3>
   <div class="cols">
     <div class="box"><h3>Membre</h3>Il consulte tous les documents, en ajoute et modifie les siens.</div>
-    <div class="box"><h3>Administrateur (référent)</h3>Il peut aussi vérifier, modifier, archiver ou supprimer tous les documents.</div>
+    <div class="box"><h3>Administrateur (référent)</h3>Il peut aussi vérifier, modifier ou archiver tous les documents.</div>
   </div>
-  <p style="margin-top:12px">Le premier administrateur est créé à l'installation. Il peut ensuite nommer d'autres administrateurs.</p>
+  <p style="margin-top:12px">Le premier administrateur est nommé directement dans la base de données à l'installation. Un écran pour nommer d'autres administrateurs est prévu plus tard.</p>
   <div class="callout">Les conversations avec l'assistant restent privées : chacun ne voit que les siennes.</div>
 </section>
 
@@ -179,7 +179,7 @@
     <li>une date, un auteur et un statut : <span class="badge b-warn">Non vérifié</span> <span class="badge b-ok">Vérifié</span> ou <span class="badge" style="background:var(--line);color:var(--muted)">Archivé</span>.</li>
   </ul>
   <h3>La vérification des documents</h3>
-  <p>Tout employé publie librement. Le document est « Non vérifié » jusqu'à ce qu'un administrateur le passe à « Vérifié ». L'assistant privilégie les documents vérifiés et signale lorsqu'il en utilise un qui ne l'est pas. Il n'utilise pas les documents archivés.</p>
+  <p>Tout employé publie librement. Le document est « Non vérifié » jusqu'à ce qu'un administrateur le passe à « Vérifié ». Si son auteur le modifie, il repasse « Non vérifié ». L'assistant signale lorsqu'il utilise un document qui n'est pas vérifié. Il n'utilise pas les documents archivés.</p>
   <h3>Le fonctionnement de l'assistant (RAG)</h3>
   <ol class="crit">
     <li>Le document ajouté est découpé en passages.</li>
@@ -188,6 +188,7 @@
     <li>Ces passages sont transmis à l'IA avec la question.</li>
     <li>L'IA rédige une réponse et cite les passages utilisés, avec leur document. Si aucun passage ne convient, elle indique qu'elle n'a pas trouvé l'information.</li>
   </ol>
+  <p>À chaque modification d'un document, il est redécoupé et l'assistant utilise la nouvelle version. Les anciens passages sont mis de côté : les anciennes réponses gardent leurs sources, marquées « Modifié depuis cette réponse ».</p>
 </section>
 
 <section id="different">
@@ -213,14 +214,16 @@
       <li>Type, client, secteur, tags, date, auteur et statut sur chaque document</li>
       <li>Recherche par mots et par filtres</li>
       <li>Assistant IA avec sources citées (RAG)</li>
+      <li>Modification de ses documents (le document repasse « Non vérifié »)</li>
       <li>Historique des conversations</li>
-      <li>Vérification des documents par les administrateurs</li>
+      <li>Vérification et archivage des documents par les administrateurs</li>
       <li>Jeu de documents fictifs et réalistes pour la démonstration</li>
     </ul></div>
     <div class="box later"><h3>⏳ Plus tard</h3><ul>
       <li>Historique des recherches</li>
       <li>Référents attribués par secteur d'activité</li>
       <li>Détection des doublons</li>
+      <li>Suppression définitive d'un document et écran pour nommer des administrateurs</li>
       <li>Tableaux Excel, images (lecture du texte dans l'image), e-mails et connexion à Google Drive</li>
       <li>Accès pour d'autres entreprises, chacune dans un espace cloisonné</li>
     </ul></div>
@@ -232,13 +235,15 @@
   <table>
     <thead><tr><th>Besoin</th><th>Outil</th><th>Pourquoi</th></tr></thead>
     <tbody>
-      <tr><td>Comptes, base de données et fichiers</td><td><strong>Supabase</strong></td><td>Tout est réuni au même endroit, avec des règles d'accès aux données</td></tr>
+      <tr><td>Comptes, base de données et fichiers</td><td><strong>Supabase</strong> (dont Storage, espace privé pour les fichiers originaux)</td><td>Tout est réuni au même endroit, avec des règles d'accès aux données</td></tr>
       <tr><td>Base vectorielle</td><td><strong>pgvector</strong>, dans Supabase</td><td>Pas besoin d'un outil supplémentaire</td></tr>
-      <tr><td>Vecteurs</td><td><strong>Gemini</strong> (gemini-embedding-2)</td><td>Multilingue, avec une offre gratuite</td></tr>
-      <tr><td>Rédaction des réponses</td><td><strong>Gemini</strong></td><td>Même fournisseur que pour les vecteurs, avec une offre gratuite</td></tr>
+      <tr><td>Vecteurs</td><td><strong>Gemini</strong> (gemini-embedding-001, 768 dimensions)</td><td>Multilingue, avec une offre gratuite</td></tr>
+      <tr><td>Rédaction des réponses</td><td><strong>Gemini</strong> (gemini-3.5-flash-lite)</td><td>Même fournisseur que pour les vecteurs, avec une offre gratuite</td></tr>
       <tr><td>Application web (pages et serveur)</td><td><strong>Next.js</strong></td><td>Plus de liberté qu'un outil clé en main ; les clés secrètes restent côté serveur</td></tr>
+      <tr><td>Lecture des PDF et Word</td><td><strong>unpdf</strong> et <strong>mammoth</strong></td><td>Le texte est lu sur le serveur, sans passer par un service extérieur</td></tr>
     </tbody>
   </table>
+  <p><strong>gemini-3.5-flash-lite</strong> a été retenu pour rédiger les réponses : c'est le modèle que Google recommande aux nouveaux comptes gratuits, les autres modèles testés (gemini-2.5-flash, gemini-flash-latest) refusant la clé ou ne répondant pas.</p>
   <div class="callout"><strong>Confidentialité.</strong> Pour répondre, l'application envoie des passages de documents à un service d'IA externe. Le MVP utilise donc uniquement des documents fictifs. En production, NexaWorks devrait choisir une offre IA garantissant la confidentialité de ses données.</div>
 </section>
 

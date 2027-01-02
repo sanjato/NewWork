@@ -381,3 +381,30 @@ as $$
   order by m.vecteur operator(extensions.<=>) vecteur_question
   limit nombre;
 $$;
+
+
+-- ---------------------------------------------------------------------
+-- Photo de profil (02/01/2027)
+--  - utilisateurs.photo : chemin de la photo dans le stockage « avatars »
+--    (vide = on affiche l'initiale du nom)
+--  - stockage « avatars » : public en lecture (simple image), 2 Mo,
+--    JPG, PNG ou WebP ; chacun ne dépose et ne retire que dans son dossier
+-- ---------------------------------------------------------------------
+alter table public.utilisateurs add column photo text;
+grant update (nom, photo) on public.utilisateurs to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', true, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+
+create policy "Lire les photos de profil" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'avatars');
+
+create policy "Déposer sa photo de profil" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "Retirer sa photo de profil" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);

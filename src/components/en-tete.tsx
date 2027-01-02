@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { seDeconnecter } from "@/app/connexion/actions";
+import { MenuCompte } from "./menu-compte";
+import { adressePhoto } from "@/lib/photo";
 
 // Barre en haut de chaque page de l'application.
 export function EnTete() {
@@ -22,19 +23,11 @@ export function EnTete() {
             Assistant
           </Link>
         </nav>
-        <div className="ml-auto flex items-center gap-3 text-sm">
+        <div className="ml-auto text-sm">
           {/* Le nom vient des cookies de connexion : il s'affiche à part. */}
           <Suspense fallback={null}>
             <NomUtilisateur />
           </Suspense>
-          <form action={seDeconnecter}>
-            <button
-              type="submit"
-              className="rounded-lg border border-zinc-300 px-3 py-1.5 font-medium text-zinc-700 hover:bg-zinc-50"
-            >
-              Se déconnecter
-            </button>
-          </form>
         </div>
       </div>
     </header>
@@ -48,9 +41,15 @@ async function NomUtilisateur() {
 
   const { data: profil } = await supabase
     .from("utilisateurs")
-    .select("nom")
+    .select("nom, photo")
     .eq("id", data.claims.sub)
     .single();
 
-  return <span className="text-zinc-600">{profil?.nom ?? data.claims.email}</span>;
+  return (
+    <MenuCompte
+      nom={profil?.nom ?? data.claims.email ?? ""}
+      email={data.claims.email ?? ""}
+      photo={adressePhoto(supabase, profil?.photo)}
+    />
+  );
 }
