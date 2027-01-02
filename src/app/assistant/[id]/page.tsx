@@ -4,19 +4,24 @@ import { Suspense } from "react";
 import { EnTete } from "@/components/en-tete";
 import { createClient } from "@/lib/supabase/server";
 import { FormulaireQuestion } from "../formulaire-question";
+import { ListeConversations } from "../liste-conversations";
 
 export default function PageConversation({ params }: PageProps<"/assistant/[id]">) {
   return (
     <>
       <EnTete />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
-        <Link href="/assistant" className="text-sm text-zinc-500 hover:text-zinc-700">
-          + Nouvelle conversation
-        </Link>
-        <Suspense fallback={<p className="mt-8 text-zinc-500">Chargement…</p>}>
-          <Conversation params={params} />
-        </Suspense>
-      </main>
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 md:flex-row">
+        <aside className="md:w-64 md:shrink-0">
+          <Suspense fallback={null}>
+            <ListeConversations idActif={params.then((p) => p.id)} />
+          </Suspense>
+        </aside>
+        <main className="min-w-0 max-w-3xl flex-1">
+          <Suspense fallback={<p className="text-zinc-500">Chargement…</p>}>
+            <Conversation params={params} />
+          </Suspense>
+        </main>
+      </div>
     </>
   );
 }
@@ -84,7 +89,7 @@ async function Conversation({ params }: { params: PageProps<"/assistant/[id]">["
 
   return (
     <>
-      <h1 className="mt-4 text-xl font-semibold text-zinc-900">{conversation.titre}</h1>
+      <h1 className="text-xl font-semibold text-zinc-900">{conversation.titre}</h1>
       <div className="mt-6 space-y-6">
         {(messages ?? []).map((m) =>
           m.auteur === "utilisateur" ? (

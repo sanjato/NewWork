@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { EnTete } from "@/components/en-tete";
 import { createClient } from "@/lib/supabase/server";
 import { PreparerDocuments } from "./preparer-documents";
+import { dateCourte } from "../assistant/liste-conversations";
 
 // Page provisoire : le vrai tableau de bord viendra plus tard.
 export default function TableauDeBord() {
@@ -29,6 +30,9 @@ export default function TableauDeBord() {
               + Ajouter un document
             </Link>
           </div>
+          <Suspense fallback={null}>
+            <DernieresConversations />
+          </Suspense>
         </div>
       </main>
     </>
@@ -58,5 +62,45 @@ async function Bonjour() {
       </p>
       {profil?.role === "admin" && <PreparerDocuments />}
     </>
+  );
+}
+
+// Les 3 conversations les plus récentes de la personne connectée.
+async function DernieresConversations() {
+  const supabase = await createClient();
+  const { data: conversations } = await supabase
+    .from("conversations")
+    .select("id, titre, cree_le")
+    .order("cree_le", { ascending: false })
+    .limit(3);
+
+  return (
+    <div className="mt-6 border-t border-zinc-100 pt-6 text-left">
+      <div className="flex items-baseline justify-between">
+        <p className="text-sm font-medium text-zinc-700">Vos dernières conversations</p>
+        <Link href="/assistant" className="text-xs text-indigo-600 hover:underline">
+          Poser une question
+        </Link>
+      </div>
+      {!conversations?.length ? (
+        <p className="mt-2 text-sm text-zinc-500">
+          Aucune conversation pour le moment.
+        </p>
+      ) : (
+        <ul className="mt-2 space-y-1">
+          {conversations.map((c) => (
+            <li key={c.id}>
+              <Link
+                href={`/assistant/${c.id}`}
+                className="flex items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-zinc-50"
+              >
+                <span className="truncate text-zinc-700">{c.titre}</span>
+                <span className="shrink-0 text-xs text-zinc-400">{dateCourte(c.cree_le)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
