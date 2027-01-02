@@ -41,7 +41,7 @@ export function decouper(texte: string): string[] {
 }
 
 // Découpe un document, calcule les vecteurs et range les passages dans « morceaux ».
-// Les anciens passages du document sont remplacés. Renvoie le nombre de passages.
+// Les anciens passages du document sont mis de côté. Renvoie le nombre de passages.
 export async function indexerDocument(
   supabase: SupabaseClient,
   doc: { id: string; titre: string; contenu: string },
@@ -55,11 +55,14 @@ export async function indexerDocument(
     "document",
   );
 
-  const { error: erreurSuppression } = await supabase
+  // Les anciens passages sont mis de côté, pas effacés : les anciennes
+  // réponses de l'assistant gardent ainsi leurs sources.
+  const { error: erreurMiseDeCote } = await supabase
     .from("morceaux")
-    .delete()
-    .eq("id_document", doc.id);
-  if (erreurSuppression) throw new Error(erreurSuppression.message);
+    .update({ actif: false })
+    .eq("id_document", doc.id)
+    .eq("actif", true);
+  if (erreurMiseDeCote) throw new Error(erreurMiseDeCote.message);
 
   const { error } = await supabase.from("morceaux").insert(
     passages.map((texte, i) => ({

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { EnTete } from "@/components/en-tete";
 import { createClient } from "@/lib/supabase/server";
 import { FormulaireDocument } from "./formulaire";
+import { ajouterDocument } from "../actions";
 
 export default function PageNouveauDocument() {
   return (
@@ -25,5 +26,5 @@ export default function PageNouveauDocument() {
 async function ChargerFormulaire() {
   const supabase = await createClient();
   const { data: tags } = await supabase.from("tags").select("id, nom").order("nom");
-  return <FormulaireDocument tags={tags ?? []} />;
+  return <FormulaireDocument tags={tags ?? []} action={ajouterDocument} />;
 }

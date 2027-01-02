@@ -27,6 +27,7 @@ export default function PageConversation({ params }: PageProps<"/assistant/[id]"
 }
 
 type Source = {
+  modifie: boolean; // le document a été modifié depuis cette réponse
   titre: string;
   statut: string;
   idDocument: string;
@@ -36,6 +37,7 @@ type LigneSource = {
   id_message: string;
   morceaux: {
     id: string;
+    actif: boolean;
     documents: { id: string; titre: string; statut: string } | { id: string; titre: string; statut: string }[] | null;
   } | null;
 };
@@ -63,7 +65,7 @@ async function Conversation({ params }: { params: PageProps<"/assistant/[id]">["
   const { data: lignes } = idsIa.length
     ? await supabase
         .from("messages_sources")
-        .select("id_message, morceaux(id, documents(id, titre, statut))")
+        .select("id_message, morceaux(id, actif, documents(id, titre, statut))")
         .in("id_message", idsIa)
     : { data: [] };
 
@@ -76,8 +78,16 @@ async function Conversation({ params }: { params: PageProps<"/assistant/[id]">["
       : ligne.morceaux?.documents;
     if (!doc) continue;
     const liste = sourcesParMessage.get(ligne.id_message) ?? [];
-    if (!liste.some((s) => s.idDocument === doc.id)) {
-      liste.push({ titre: doc.titre, statut: doc.statut, idDocument: doc.id });
+    const dejaLa = liste.find((s) => s.idDocument === doc.id);
+    if (dejaLa) {
+      dejaLa.modifie ||= !ligne.morceaux!.actif;
+    } else {
+      liste.push({
+        titre: doc.titre,
+        statut: doc.statut,
+        idDocument: doc.id,
+        modifie: !ligne.morceaux!.actif,
+      });
     }
     sourcesParMessage.set(ligne.id_message, liste);
   }
@@ -171,6 +181,11 @@ function Reponse({ texte, sources }: { texte: string; sources: Source[] }) {
                 <Link href={`/documents/${s.idDocument}`} className="text-indigo-700 hover:underline">
                   {s.titre}
                 </Link>
+                {s.modifie && (
+                  <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600 ring-1 ring-zinc-200">
+                    Modifié depuis cette réponse
+                  </span>
+                )}
                 {s.statut === "non_verifie" && (
                   <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-amber-200">
                     Non vérifié

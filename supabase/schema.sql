@@ -336,3 +336,48 @@ create policy "Déposer un fichier dans son dossier" on storage.objects
 create policy "Retirer un fichier de son dossier" on storage.objects
   for delete to authenticated
   using (bucket_id = 'documents' and (storage.foldername(name))[1] = auth.uid()::text);
+
+
+-- ---------------------------------------------------------------------
+-- Modification des documents
+--  - morceaux.actif : à chaque modification, les anciens passages sont mis
+--    de côté (actif = false) au lieu d'être effacés, pour que les anciennes
+--    réponses de l'assistant gardent leurs sources. L'assistant n'utilise
+--    que les passages actifs.
+--  - documents.texte_modifie : le texte a été modifié à la main depuis
+--    l'import du fichier (le fichier original n'est plus à jour).
+-- ---------------------------------------------------------------------
+alter table public.morceaux add column actif boolean not null default true;
+alter table public.documents add column texte_modifie boolean not null default false;
+
+create or replace function public.rechercher_passages(
+  vecteur_question extensions.vector(768),
+  nombre int default 6
+)
+returns table (
+  id_morceau uuid,
+  id_document uuid,
+  titre text,
+  statut text,
+  texte text,
+  similarite float
+)
+language sql
+stable
+set search_path = ''
+as $$
+  select
+    m.id,
+    d.id,
+    d.titre,
+    d.statut,
+    m.texte,
+    1 - (m.vecteur operator(extensions.<=>) vecteur_question)
+  from public.morceaux m
+  join public.documents d on d.id = m.id_document
+  where d.statut <> 'archive'
+    and m.actif
+    and m.vecteur is not null
+  order by m.vecteur operator(extensions.<=>) vecteur_question
+  limit nombre;
+$$;

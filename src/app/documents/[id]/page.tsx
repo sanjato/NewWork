@@ -61,7 +61,7 @@ async function Document({
   const { data: doc } = await supabase
     .from("documents")
     .select(
-      "titre, contenu, type, statut, client, secteur, cree_le, fichier_url, utilisateurs(nom), documents_tags(tags(nom))",
+      "titre, contenu, type, statut, client, secteur, cree_le, fichier_url, texte_modifie, id_utilisateur, utilisateurs(nom), documents_tags(tags(nom))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -73,6 +73,7 @@ async function Document({
     ? await supabase.from("utilisateurs").select("role").eq("id", session.claims.sub).single()
     : { data: null };
   const estAdmin = profil?.role === "admin";
+  const peutModifier = estAdmin || doc.id_utilisateur === session?.claims?.sub;
 
   const auteur = enListe(doc.utilisateurs as { nom: string } | { nom: string }[] | null)[0]?.nom;
   const tags = (doc.documents_tags as { tags: { nom: string } | { nom: string }[] | null }[])
@@ -95,7 +96,17 @@ async function Document({
         </span>
       </div>
 
-      <h1 className="mt-3 text-2xl font-semibold text-zinc-900">{doc.titre}</h1>
+      <div className="mt-3 flex items-start justify-between gap-4">
+        <h1 className="text-2xl font-semibold text-zinc-900">{doc.titre}</h1>
+        {peutModifier && (
+          <Link
+            href={`/documents/${id}/modifier`}
+            className="shrink-0 rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+          >
+            Modifier
+          </Link>
+        )}
+      </div>
 
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
         {doc.client && (
@@ -133,6 +144,11 @@ async function Document({
         >
           ↓ Télécharger le fichier original ({doc.fichier_url.split(".").pop()?.toUpperCase()})
         </a>
+      )}
+      {doc.fichier_url && doc.texte_modifie && (
+        <p className="mt-2 text-sm text-amber-700">
+          ⚠ Ce fichier est l&apos;ancienne version : le texte a été modifié depuis.
+        </p>
       )}
 
       {doc.statut === "non_verifie" && (
